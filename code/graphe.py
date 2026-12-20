@@ -47,7 +47,7 @@ class Graphe:
     def __str__(self):
         return "\n".join(f"{s} -> {v}" for s, v in self.adj.items())
 
-    # --- Algorithmes --------------------------------------------------
+
     def parcours_largeur(self, depart):
         vus = {depart}
         file = deque([depart])
@@ -68,7 +68,6 @@ class Graphe:
                 continue
             vus.add(s)
             yield s
-            # reversed : visite les voisins dans leur ordre d'ajout
             pile.extend(v for v in reversed(list(self.voisins(s))) if v not in vus)
 
     def plus_court_chemin(self, depart, arrivee):
@@ -82,7 +81,7 @@ class Graphe:
         while tas:
             d, _, s = heappop(tas)
             if d > distances[s]:
-                continue  # entrée périmée
+                continue
             if s == arrivee:
                 chemin = [s]
                 while chemin[-1] != depart:
