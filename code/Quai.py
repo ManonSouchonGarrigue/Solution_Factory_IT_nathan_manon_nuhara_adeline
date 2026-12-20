@@ -104,7 +104,6 @@ def construire_graphe(dossier):
 
 
 def est_fortement_connexe(graphe):
-
     if len(graphe) == 0:
         return False
     inverse = Graphe(oriente=True)
@@ -118,7 +117,10 @@ def est_fortement_connexe(graphe):
 
 
 if __name__ == "__main__":
-    g = construire_graphe(sys.argv[1] if len(sys.argv) > 1 else "data")
+    dossier_par_defaut = Path(__file__).resolve().parent.parent / "data"
+    dossier = sys.argv[1] if len(sys.argv) > 1 else dossier_par_defaut
+
+    g = construire_graphe(dossier)
     print("Sommets :", len(g))
     print("Lignes  :", sorted({q.ligne for q in g}))
     print("Fortement connexe :", est_fortement_connexe(g))

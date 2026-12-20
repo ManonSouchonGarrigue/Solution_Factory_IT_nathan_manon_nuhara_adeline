@@ -3,7 +3,7 @@ import sys
 import unicodedata
 from dataclasses import dataclass
 
-from graphe import Graphe
+from code.graphe import Graphe
 
 
 @dataclass(frozen=True)  # frozen : hashable, donc utilisable comme sommet
