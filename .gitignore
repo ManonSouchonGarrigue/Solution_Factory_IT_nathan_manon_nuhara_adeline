@@ -1,0 +1,6 @@
+# Données GTFS brutes (trop lourdes pour GitHub, voir Version2_Version3/DATA.md)
+Version2_Version3/gtfs/
+*.zip
+__pycache__/
+.pytest_cache/
+backend/tests/fixture_gtfs/
