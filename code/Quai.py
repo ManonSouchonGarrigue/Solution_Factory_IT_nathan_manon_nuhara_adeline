@@ -112,8 +112,9 @@ def est_fortement_connexe(graphe):
         for v in graphe.voisins(u):
             inverse.ajouter_arete(v, u)
     depart = next(iter(graphe))
-    return all(sum(1 for _ in g.parcours_largeur(depart)) == len(graphe)
-               for g in (graphe, inverse))
+    aller_ok = sum(1 for _ in graphe.parcours_profondeur(depart)) == len(graphe)
+    retour_ok = sum(1 for _ in inverse.parcours_profondeur(depart)) == len(graphe)
+    return aller_ok and retour_ok
 
 
 if __name__ == "__main__":
