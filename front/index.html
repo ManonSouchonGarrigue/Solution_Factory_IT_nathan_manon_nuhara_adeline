@@ -24,10 +24,20 @@
 
         <div class="outils">
             <button id="connexite">Vérifier la connexité</button>
+            <button id="acpm">Afficher l'ACPM</button>
         </div>
 
         <p id="message" class="message" role="status"></p>
         <div id="trajet" hidden></div>
+        <div id="panneau-acpm" hidden>
+            <p class="resume" id="poids"></p>
+            <p id="avancement"></p>
+            <input type="range" id="curseur" min="0" value="0" aria-label="Étape de la construction">
+            <p class="aide">Arbre couvrant de poids minimum : l'algorithme de Kruskal ajoute à chaque fois
+                le tronçon le plus court qui ne forme pas de boucle.</p>
+            <button id="lecture">Pause</button>
+            <button id="fermer-acpm">Fermer</button>
+        </div>
         <div id="lignes"></div>
         <footer>Données Île-de-France Mobilités, mars 2024. Fond de carte IGN.</footer>
     </main>
@@ -46,6 +56,8 @@
 
     <script src="carte.js"></script>
     <script src="trajet.js"></script>
+    <script src="connexite.js"></script>
+    <script src="acpm.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

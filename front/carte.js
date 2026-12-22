@@ -69,21 +69,29 @@ function mettreLigneEnAvant(nom) {
     mettreEnAvant((trace) => trace.ligne === nom, (infos) => infos.lignes.includes(nom));
 }
 
-function mettreTrajetEnAvant(etapes) {
-    const troncons = new Set();
+// troncons = liste de { ligne, a, b }
+function mettreTronconsEnAvant(troncons) {
+    const cles = new Set();
     const arrets = new Set();
-    for (const { ligne, stations: ids } of etapes) {
-        ids.forEach((id) => arrets.add(id));
-        for (let i = 0; i < ids.length - 1; i++) {
-            // dans les deux sens, car un tronçon n'est dessiné qu'une fois
-            troncons.add([ligne, ids[i], ids[i + 1]].join());
-            troncons.add([ligne, ids[i + 1], ids[i]].join());
-        }
+    for (const { ligne, a, b } of troncons) {
+        // dans les deux sens, car un tronçon n'est dessiné qu'une fois
+        cles.add([ligne, a, b].join()).add([ligne, b, a].join());
+        arrets.add(a).add(b);
     }
     mettreEnAvant(
-        (trace) => troncons.has([trace.ligne, trace.a, trace.b].join()),
+        (trace) => cles.has([trace.ligne, trace.a, trace.b].join()),
         (infos) => arrets.has(infos.id),
     );
+}
+
+function mettreTrajetEnAvant(etapes) {
+    const troncons = [];
+    for (const { ligne, stations: ids } of etapes) {
+        for (let i = 0; i < ids.length - 1; i++) {
+            troncons.push({ ligne, a: ids[i], b: ids[i + 1] });
+        }
+    }
+    mettreTronconsEnAvant(troncons);
 
     // on écrit le nom du départ, des changements et de l'arrivée
     for (const { stations: ids } of etapes) {

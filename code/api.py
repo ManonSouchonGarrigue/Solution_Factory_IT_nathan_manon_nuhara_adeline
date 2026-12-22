@@ -7,6 +7,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request
 
+from acpm import kruskal
 from Quai import Quai, est_fortement_connexe
 from graphe import Graphe
 from itineraire import itineraire
@@ -81,7 +82,15 @@ def reseau():
 
 @app.get("/api/connexite")
 def connexite():
+    # stations dans l'ordre où le parcours les atteint, pour l'animation
+    depart = next(iter(graphe))
+    parcours = []
+    for quai in graphe.parcours_profondeur(depart):
+        if quai.station_id not in parcours:
+            parcours.append(quai.station_id)
+
     return jsonify({
+        "parcours": parcours,
         "connexe": est_fortement_connexe(graphe),
         "nb_stations": len(donnees["stations"]),
         "nb_quais": len(graphe),
@@ -136,6 +145,19 @@ def api_itineraire():
     return jsonify({
         "duree": duree - changements_de_ligne * COUT_CHANGEMENT,
         "etapes": decouper_en_etapes(chemin),
+    })
+
+
+@app.get("/api/acpm")
+def api_acpm():
+    total, arbre = kruskal(graphe)
+    return jsonify({
+        "poids_total": total,
+        # les correspondances (0 s) sont dans l'arbre mais ne se voient pas sur la carte
+        "troncons": [
+            {"ligne": a.ligne, "a": a.station_id, "b": b.station_id, "poids": poids}
+            for poids, a, b in arbre if a.ligne == b.ligne
+        ],
     })
 
 

@@ -2,7 +2,6 @@
 
 const formulaire = document.getElementById("recherche");
 const zoneTrajet = document.getElementById("trajet");
-const message = document.getElementById("message");
 
 // noms proposés pendant la saisie, c'est le navigateur qui filtre
 function remplirSuggestions() {
@@ -54,29 +53,21 @@ function afficherTrajet(trajet) {
 
     const fermer = creerElement("button", "", "Effacer le trajet");
     fermer.id = "fermer-trajet";
-    fermer.addEventListener("click", fermerTrajet);
+    fermer.addEventListener("click", toutFermer);
 
     zoneTrajet.replaceChildren(
         creerElement("p", "resume", minutes + " min, " + changements),
         ...trajet.etapes.map(creerEtape),
         fermer,
     );
-    zoneTrajet.hidden = false;
-    document.getElementById("lignes").hidden = true;
+    ouvrirPanneau("trajet");
     mettreTrajetEnAvant(trajet.etapes);
     voirTout();
 }
 
-function fermerTrajet() {
-    zoneTrajet.hidden = true;
-    document.getElementById("lignes").hidden = false;
-    message.textContent = "";
-    choisirLigne(null);
-}
-
 formulaire.addEventListener("submit", async (e) => {
     e.preventDefault();   // sinon la page se recharge
-    fermerTrajet();
+    toutFermer();
 
     const recherche = new URLSearchParams({
         depart: document.getElementById("depart").value.trim(),

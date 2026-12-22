@@ -1,5 +1,22 @@
 let lignes = {};           // nom -> { nom, couleur, terminus... }
 let ligneChoisie = null;
+const message = document.getElementById("message");
+
+/* le panneau montre soit la liste des lignes, soit un trajet, soit l'ACPM */
+
+function ouvrirPanneau(id) {
+    for (const panneau of ["lignes", "trajet", "panneau-acpm"]) {
+        document.getElementById(panneau).hidden = panneau !== id;
+    }
+}
+
+function toutFermer() {
+    arreterLecture();
+    arreterParcours();
+    ouvrirPanneau("lignes");
+    message.textContent = "";
+    choisirLigne(null);
+}
 
 /* thème clair ou sombre, retenu d'une visite à l'autre */
 
@@ -59,27 +76,13 @@ function afficherLignes() {
 
         // recliquer sur la même ligne réaffiche tout
         bouton.addEventListener("click", () => {
+            arreterParcours();
+            message.textContent = "";
             choisirLigne(ligneChoisie === ligne.nom ? null : ligne.nom);
         });
         zone.append(bouton);
     }
 }
-
-/* connexité */
-
-document.getElementById("connexite").addEventListener("click", async () => {
-    fermerTrajet();
-    try {
-        const reponse = await fetch("/api/connexite");
-        const resultat = await reponse.json();
-        message.textContent = resultat.connexe
-            ? `Le réseau est connexe. Depuis n'importe quelle station, on peut rejoindre les ${resultat.nb_stations - 1} autres.`
-            : "Le réseau n'est pas connexe. Certaines stations ne peuvent pas être rejointes.";
-    } catch (erreur) {
-        console.error(erreur);
-        message.textContent = "La vérification n'a pas marché. Vérifie que l'API est bien lancée.";
-    }
-});
 
 async function demarrer() {
     try {
@@ -91,7 +94,7 @@ async function demarrer() {
         remplirSuggestions();
     } catch (erreur) {
         console.error(erreur);
-        document.getElementById("message").textContent =
+        message.textContent =
             "Impossible de charger le réseau. Vérifie que l'API est bien lancée.";
     }
 }
