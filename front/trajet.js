@@ -74,7 +74,7 @@ formulaire.addEventListener("submit", async (e) => {
         arrivee: document.getElementById("arrivee").value.trim(),
     });
     try {
-        const reponse = await fetch("/api/itineraire?" + recherche);
+        const reponse = await fetch("api/itineraire?" + recherche);
         const trajet = await reponse.json();
         if (trajet.erreur) message.textContent = trajet.erreur;
         else if (trajet.etapes.length === 0) message.textContent = "Tu y es déjà.";

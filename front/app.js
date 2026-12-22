@@ -86,7 +86,7 @@ function afficherLignes() {
 
 async function demarrer() {
     try {
-        const reponse = await fetch("/api/reseau");
+        const reponse = await fetch("api/reseau");
         const reseau = await reponse.json();
         lignes = reseau.lignes;
         dessinerReseau(reseau);

@@ -31,7 +31,7 @@ function animerParcours(resultat) {
 document.getElementById("connexite").addEventListener("click", async () => {
     toutFermer();
     try {
-        const reponse = await fetch("/api/connexite");
+        const reponse = await fetch("api/connexite");
         const resultat = await reponse.json();
         arreterParcours();   // au cas où on a cliqué deux fois
         voirTout();

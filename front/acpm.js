@@ -44,7 +44,7 @@ function arreterLecture() {
 document.getElementById("acpm").addEventListener("click", async () => {
     toutFermer();
     try {
-        const reponse = await fetch("/api/acpm");
+        const reponse = await fetch("api/acpm");
         arbre = await reponse.json();
         curseur.max = arbre.troncons.length;
         ouvrirPanneau("panneau-acpm");
