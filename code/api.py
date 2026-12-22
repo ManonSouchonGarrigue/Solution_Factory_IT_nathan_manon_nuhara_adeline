@@ -47,9 +47,14 @@ def construire_graphe(donnees):
     return graphe
 
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="../front", static_url_path="")
 donnees = charger_donnees()
 graphe = construire_graphe(donnees)
+
+
+@app.get("/")
+def accueil():
+    return app.send_static_file("index.html")
 
 
 @app.get("/api/reseau")

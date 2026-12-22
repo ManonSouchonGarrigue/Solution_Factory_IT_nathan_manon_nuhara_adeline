@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plan du métro de Paris</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="panneau">
+        <header>
+            <h1>Plan du métro</h1>
+            <button id="theme">Thème sombre</button>
+        </header>
+        <p id="message" class="message" role="status"></p>
+        <div id="lignes"></div>
+        <footer>Données Île-de-France Mobilités, mars 2024. Fond de carte IGN.</footer>
+    </main>
+
+    <div class="carte" id="carte">
+        <svg id="plan" role="img" aria-label="Plan du métro de Paris">
+            <image id="fond" href="fond.svg" x="-7324" y="-3336" width="36618" height="30024"/>
+        </svg>
+        <div id="plaque" class="plaque" hidden></div>
+        <div class="zoom">
+            <button id="zoom-plus" aria-label="Zoomer">+</button>
+            <button id="zoom-moins" aria-label="Dézoomer">-</button>
+            <button id="zoom-tout" aria-label="Voir tout le réseau">Tout</button>
+        </div>
+    </div>
+
+    <script src="carte.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

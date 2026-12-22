@@ -1,0 +1,265 @@
+:root {
+    --encre: #1b1f2a;
+    --gris: #5f6570;
+    --trait: #d9dce1;
+    --bleu: #17357e;
+    --papier: #ffffff;
+    --survol: #f3f4f6;
+    --choisi: #e6eaf4;
+
+    /* couleurs du fond de carte */
+    --banlieue: #eff0f1;
+    --contour: #1b1f2a;
+}
+
+:root[data-theme="sombre"] {
+    color-scheme: dark;
+    --encre: #e9ebef;
+    --gris: #a0a6b1;
+    --trait: #3a3f4a;
+    --bleu: #2c55b8;
+    --papier: #1e2128;
+    --survol: #2a2e37;
+    --choisi: #2f3a55;
+
+    --banlieue: #252931;
+    --contour: #14161b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    color: var(--encre);
+    background: var(--papier);
+    font: 15px/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--bleu);
+    outline-offset: -2px;
+}
+
+/* panneau */
+
+.panneau {
+    width: 340px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    border-right: 1px solid var(--trait);
+}
+
+header {
+    padding: 16px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+#theme {
+    padding: 6px 10px;
+    border: 1px solid var(--trait);
+    background: none;
+    font-size: 13px;
+}
+
+#theme:hover {
+    background: var(--survol);
+}
+
+.message {
+    margin: 0;
+    padding: 0 20px 12px;
+}
+
+.message:empty {
+    display: none;
+}
+
+footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    color: var(--gris);
+    font-size: 12px;
+}
+
+/* liste des lignes */
+
+.ligne {
+    width: 100%;
+    min-height: 40px;
+    padding: 5px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 0;
+    background: none;
+    text-align: left;
+}
+
+.ligne:hover {
+    background: var(--survol);
+}
+
+.ligne[aria-pressed="true"] {
+    background: var(--choisi);
+}
+
+.pastille {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 28px;
+    text-align: center;
+}
+
+.pastille small {
+    font-size: 9px;
+}
+
+/* carte */
+
+.carte {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--banlieue);
+}
+
+#plan {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+
+#plan.deplacement {
+    cursor: grabbing;
+}
+
+#plan line,
+#plan circle {
+    vector-effect: non-scaling-stroke;
+}
+
+/* en sombre on inverse les couleurs de l'image du fond */
+:root[data-theme="sombre"] #fond {
+    filter: invert(1) hue-rotate(180deg) brightness(1.1) contrast(0.75);
+}
+
+.trace {
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.station {
+    r: 65px;
+    fill: white;
+    stroke: var(--contour);
+    stroke-width: 1.5;
+}
+
+.correspondance {
+    r: 110px;
+}
+
+/* en zoomant, les ronds grossissent moins vite que la carte */
+#plan.proche .station { r: 35px; }
+#plan.proche .correspondance { r: 55px; }
+
+/* les noms n'apparaissent qu'en zoomant, sinon c'est illisible */
+.nom {
+    display: none;
+    fill: var(--encre);
+    font-size: 65px;
+    stroke: var(--papier);
+    stroke-width: 14px;
+    paint-order: stroke;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+#plan.avec-noms .nom { display: block; }
+
+.efface {
+    opacity: 0.12;
+}
+
+/* nom de station, comme les plaques bleues sur les quais */
+.plaque {
+    position: fixed;
+    padding: 5px 9px;
+    background: var(--bleu);
+    color: white;
+    font-weight: bold;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 10px));
+}
+
+.zoom {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    background: var(--papier);
+    border: 1px solid var(--trait);
+}
+
+.zoom button {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+}
+
+.zoom button + button {
+    border-left: 1px solid var(--trait);
+}
+
+.zoom button:hover {
+    background: var(--survol);
+}
+
+/* petit écran : la carte en haut, la liste en dessous */
+
+@media (max-width: 760px) {
+    body {
+        height: auto;
+        flex-direction: column;
+    }
+
+    .carte {
+        order: -1;
+        flex: none;
+        width: 100%;
+        height: 60vh;
+    }
+
+    .panneau {
+        width: 100%;
+        border-right: 0;
+    }
+}
