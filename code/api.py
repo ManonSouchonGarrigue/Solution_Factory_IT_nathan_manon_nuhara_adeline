@@ -5,12 +5,17 @@ lancer avec : python code/api.py
 import json
 from pathlib import Path
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 from Quai import Quai, est_fortement_connexe
 from graphe import Graphe
+from itineraire import itineraire
 
 FICHIER_DONNEES = Path(__file__).resolve().parent.parent / "data" / "metro_v2.json"
+
+# avec des changements à 0 s, Dijkstra change de ligne 5 fois pour gagner 12 s
+# on compte donc 60 s par changement pour choisir le trajet, retirées de la durée affichée
+COUT_CHANGEMENT = 60
 
 
 def charger_donnees():
@@ -18,7 +23,7 @@ def charger_donnees():
         return json.load(f)
 
 
-def construire_graphe(donnees):
+def construire_graphe(donnees, cout_changement=0):
     """pareil que dans Quai.py mais avec le JSON, pas besoin des fichiers GTFS"""
     stations = donnees["stations"]
     graphe = Graphe(oriente=True)
@@ -38,18 +43,19 @@ def construire_graphe(donnees):
             a, b = sens.split(">")
             graphe.ajouter_arete(quai(a, ligne), quai(b, ligne), troncon["duree"])
 
-    # changements de ligne, 0 s en V2
+    # changements de ligne, 0 s en V2 par défaut
     for station_id, station in stations.items():
         for ligne_a in station["lignes"]:
             for ligne_b in station["lignes"]:
                 if ligne_a != ligne_b:
-                    graphe.ajouter_arete(quai(station_id, ligne_a), quai(station_id, ligne_b), 0)
+                    graphe.ajouter_arete(quai(station_id, ligne_a), quai(station_id, ligne_b), cout_changement)
     return graphe
 
 
 app = Flask(__name__, static_folder="../front", static_url_path="")
 donnees = charger_donnees()
 graphe = construire_graphe(donnees)
+graphe_trajets = construire_graphe(donnees, COUT_CHANGEMENT)
 
 
 @app.get("/")
@@ -80,6 +86,56 @@ def connexite():
         "nb_stations": len(donnees["stations"]),
         "nb_quais": len(graphe),
         "nb_lignes": len(donnees["lignes"]),
+    })
+
+
+def lire_directions(donnees):
+    """(ligne, a, b) -> terminus des métros qui vont de a vers b"""
+    directions = {}
+    for troncon in donnees["troncons"]:
+        for sens, terminus in troncon["directions"].items():
+            a, b = sens.split(">")
+            directions[troncon["ligne"], a, b] = set(terminus)
+    return directions
+
+
+directions = lire_directions(donnees)
+
+
+def decouper_en_etapes(chemin):
+    """une étape = un métro qu'on prend sans en descendre"""
+    etapes = []
+    for a, b in zip(chemin, chemin[1:]):
+        if a.ligne != b.ligne:
+            continue  # on change de ligne à pied
+
+        terminus = directions[a.ligne, a.station_id, b.station_id]
+        # même ligne mais aucun terminus en commun : il faut changer de métro
+        # (par exemple d'une branche à l'autre de la ligne 7)
+        if etapes and etapes[-1]["ligne"] == a.ligne and etapes[-1]["direction"] & terminus:
+            etapes[-1]["stations"].append(b.station_id)
+            etapes[-1]["direction"] &= terminus
+        else:
+            etapes.append({"ligne": a.ligne, "stations": [a.station_id, b.station_id], "direction": terminus.copy()})
+
+    for etape in etapes:
+        # certains métros s'arrêtent avant le bout, on affiche plutôt les vrais terminus
+        vrais = {donnees["stations"][s]["nom"] for s in donnees["lignes"][etape["ligne"]]["terminus"]}
+        etape["direction"] = sorted(etape["direction"] & vrais or etape["direction"])
+    return etapes
+
+
+@app.get("/api/itineraire")
+def api_itineraire():
+    try:
+        duree, chemin = itineraire(graphe_trajets, request.args.get("depart", ""), request.args.get("arrivee", ""))
+    except ValueError as erreur:
+        return jsonify({"erreur": str(erreur)}), 404
+
+    changements_de_ligne = sum(a.ligne != b.ligne for a, b in zip(chemin, chemin[1:]))
+    return jsonify({
+        "duree": duree - changements_de_ligne * COUT_CHANGEMENT,
+        "etapes": decouper_en_etapes(chemin),
     })
 
 

@@ -1,3 +1,4 @@
+let lignes = {};           // nom -> { nom, couleur, terminus... }
 let ligneChoisie = null;
 
 /* thème clair ou sombre, retenu d'une visite à l'autre */
@@ -31,7 +32,17 @@ function creerPastille(ligne) {
     return pastille;
 }
 
-function afficherLignes(lignes) {
+// null = aucune ligne choisie
+function choisirLigne(nom) {
+    ligneChoisie = nom;
+    for (const bouton of document.getElementById("lignes").children) {
+        bouton.setAttribute("aria-pressed", String(bouton.dataset.ligne === nom));
+    }
+    if (nom === null) toutAfficher();
+    else mettreLigneEnAvant(nom);
+}
+
+function afficherLignes() {
     const zone = document.getElementById("lignes");
     // 1, 2, 3, 3bis, 4...
     const triees = Object.values(lignes).sort((a, b) => parseInt(a.nom) - parseInt(b.nom));
@@ -39,19 +50,16 @@ function afficherLignes(lignes) {
     for (const ligne of triees) {
         const bouton = document.createElement("button");
         bouton.className = "ligne";
-        bouton.setAttribute("aria-pressed", "false");
 
         const terminus = document.createElement("span");
         terminus.textContent = ligne.terminus.map((id) => stations[id].infos.nom).join(" / ");
         bouton.append(creerPastille(ligne), terminus);
 
+        bouton.dataset.ligne = ligne.nom;
+
+        // recliquer sur la même ligne réaffiche tout
         bouton.addEventListener("click", () => {
-            // recliquer sur la même ligne réaffiche tout
-            ligneChoisie = ligneChoisie === ligne.nom ? null : ligne.nom;
-            for (const autre of zone.children) {
-                autre.setAttribute("aria-pressed", String(autre === bouton && ligneChoisie !== null));
-            }
-            mettreEnAvant(ligneChoisie);
+            choisirLigne(ligneChoisie === ligne.nom ? null : ligne.nom);
         });
         zone.append(bouton);
     }
@@ -61,8 +69,10 @@ async function demarrer() {
     try {
         const reponse = await fetch("/api/reseau");
         const reseau = await reponse.json();
+        lignes = reseau.lignes;
         dessinerReseau(reseau);
-        afficherLignes(reseau.lignes);
+        afficherLignes();
+        remplirSuggestions();
     } catch (erreur) {
         console.error(erreur);
         document.getElementById("message").textContent =

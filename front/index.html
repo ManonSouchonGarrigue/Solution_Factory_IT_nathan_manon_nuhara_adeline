@@ -13,7 +13,17 @@
             <h1>Plan du métro</h1>
             <button id="theme">Thème sombre</button>
         </header>
+        <form id="recherche">
+            <label for="depart">Départ</label>
+            <input id="depart" list="noms-stations" required autocomplete="off">
+            <label for="arrivee">Arrivée</label>
+            <input id="arrivee" list="noms-stations" required autocomplete="off">
+            <datalist id="noms-stations"></datalist>
+            <button>Rechercher</button>
+        </form>
+
         <p id="message" class="message" role="status"></p>
+        <div id="trajet" hidden></div>
         <div id="lignes"></div>
         <footer>Données Île-de-France Mobilités, mars 2024. Fond de carte IGN.</footer>
     </main>
@@ -31,6 +41,7 @@
     </div>
 
     <script src="carte.js"></script>
+    <script src="trajet.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

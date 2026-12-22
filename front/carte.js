@@ -5,7 +5,7 @@ const plan = document.getElementById("plan");
 const plaque = document.getElementById("plaque");
 
 const stations = {};   // id -> { infos, x, y, rond, nom }
-const traces = [];     // { ligne, trait }
+const traces = [];     // { ligne, a, b, trait }
 
 /* dessin */
 
@@ -30,7 +30,7 @@ function dessinerReseau(reseau) {
         const b = stations[troncon.b];
         const couleur = reseau.lignes[troncon.ligne].couleur;
         const trait = creerSvg("line", { class: "trace", x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: couleur });
-        traces.push({ ligne: troncon.ligne, trait });
+        traces.push({ ligne: troncon.ligne, a: troncon.a, b: troncon.b, trait });
     }
 
     for (const station of Object.values(stations)) {
@@ -49,14 +49,46 @@ function dessinerReseau(reseau) {
     }
 }
 
-// met une ligne en avant, ou toutes si nom vaut null
-function mettreEnAvant(nom) {
-    for (const { ligne, trait } of traces) {
-        trait.classList.toggle("efface", nom !== null && ligne !== nom);
+// efface les tronçons et les stations qui ne sont pas à garder
+function mettreEnAvant(garderTrace, garderStation) {
+    for (const trace of traces) {
+        trace.trait.classList.toggle("efface", !garderTrace(trace));
     }
-    for (const { infos, rond, nom: texte } of Object.values(stations)) {
-        rond.classList.toggle("efface", nom !== null && !infos.lignes.includes(nom));
-        texte.classList.toggle("efface", nom !== null && !infos.lignes.includes(nom));
+    for (const station of Object.values(stations)) {
+        station.rond.classList.toggle("efface", !garderStation(station.infos));
+        station.nom.classList.toggle("efface", !garderStation(station.infos));
+        station.nom.classList.remove("arret");
+    }
+}
+
+function toutAfficher() {
+    mettreEnAvant(() => true, () => true);
+}
+
+function mettreLigneEnAvant(nom) {
+    mettreEnAvant((trace) => trace.ligne === nom, (infos) => infos.lignes.includes(nom));
+}
+
+function mettreTrajetEnAvant(etapes) {
+    const troncons = new Set();
+    const arrets = new Set();
+    for (const { ligne, stations: ids } of etapes) {
+        ids.forEach((id) => arrets.add(id));
+        for (let i = 0; i < ids.length - 1; i++) {
+            // dans les deux sens, car un tronçon n'est dessiné qu'une fois
+            troncons.add([ligne, ids[i], ids[i + 1]].join());
+            troncons.add([ligne, ids[i + 1], ids[i]].join());
+        }
+    }
+    mettreEnAvant(
+        (trace) => troncons.has([trace.ligne, trace.a, trace.b].join()),
+        (infos) => arrets.has(infos.id),
+    );
+
+    // on écrit le nom du départ, des changements et de l'arrivée
+    for (const { stations: ids } of etapes) {
+        stations[ids[0]].nom.classList.add("arret");
+        stations[ids.at(-1)].nom.classList.add("arret");
     }
 }
 

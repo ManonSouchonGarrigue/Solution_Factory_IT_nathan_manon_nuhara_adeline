@@ -99,6 +99,85 @@ footer {
     font-size: 12px;
 }
 
+/* recherche d'itinéraire */
+
+#recherche {
+    padding: 8px 20px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+#recherche input {
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--trait);
+    background: var(--papier);
+    color: inherit;
+    font: inherit;
+}
+
+#recherche button {
+    grid-column: 1 / -1;
+    height: 40px;
+    border: 0;
+    background: var(--bleu);
+    color: white;
+    font-weight: bold;
+}
+
+#trajet {
+    padding: 0 20px 16px;
+}
+
+.resume {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* une étape = une ligne prise, avec un trait de sa couleur à gauche */
+.etape {
+    margin-bottom: 16px;
+    padding-left: 14px;
+    border-left: 5px solid var(--couleur);
+}
+
+.etape p {
+    margin: 0;
+    font-weight: bold;
+}
+
+.etape .direction {
+    margin: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: normal;
+}
+
+.etape details {
+    margin: 6px 0;
+    color: var(--gris);
+}
+
+.etape summary {
+    cursor: pointer;
+}
+
+.etape ul {
+    margin: 6px 0;
+    padding-left: 18px;
+}
+
+#fermer-trajet {
+    padding: 8px 12px;
+    border: 1px solid var(--trait);
+    background: none;
+}
+
 /* liste des lignes */
 
 .ligne {
@@ -200,7 +279,23 @@ footer {
     pointer-events: none;
 }
 
-#plan.avec-noms .nom { display: block; }
+/* départ, changements et arrivée d'un trajet : toujours écrits, plus gros de loin */
+.nom.arret {
+    display: block;
+    font-size: 300px;
+    stroke-width: 65px;
+}
+
+#plan.proche .nom.arret {
+    font-size: 130px;
+    stroke-width: 28px;
+}
+
+#plan.avec-noms .nom {
+    display: block;
+    font-size: 65px;
+    stroke-width: 14px;
+}
 
 .efface {
     opacity: 0.12;
