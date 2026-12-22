@@ -65,6 +65,22 @@ function afficherLignes() {
     }
 }
 
+/* connexité */
+
+document.getElementById("connexite").addEventListener("click", async () => {
+    fermerTrajet();
+    try {
+        const reponse = await fetch("/api/connexite");
+        const resultat = await reponse.json();
+        message.textContent = resultat.connexe
+            ? `Le réseau est connexe. Depuis n'importe quelle station, on peut rejoindre les ${resultat.nb_stations - 1} autres.`
+            : "Le réseau n'est pas connexe. Certaines stations ne peuvent pas être rejointes.";
+    } catch (erreur) {
+        console.error(erreur);
+        message.textContent = "La vérification n'a pas marché. Vérifie que l'API est bien lancée.";
+    }
+});
+
 async function demarrer() {
     try {
         const reponse = await fetch("/api/reseau");

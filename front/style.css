@@ -172,10 +172,22 @@ footer {
     padding-left: 18px;
 }
 
+.outils {
+    padding: 0 20px 16px;
+    display: flex;
+    gap: 8px;
+}
+
+.outils button,
 #fermer-trajet {
     padding: 8px 12px;
     border: 1px solid var(--trait);
     background: none;
+}
+
+.outils button:hover,
+#fermer-trajet:hover {
+    background: var(--survol);
 }
 
 /* liste des lignes */
