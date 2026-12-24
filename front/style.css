@@ -273,9 +273,9 @@ footer {
     vector-effect: non-scaling-stroke;
 }
 
-/* en sombre on inverse les couleurs de l'image du fond */
+/* en sombre le fond est presque transparent, on voit la couleur sombre derrière */
 :root[data-theme="sombre"] #fond {
-    filter: invert(1) hue-rotate(180deg) brightness(1.1) contrast(0.75);
+    opacity: 0.2;
 }
 
 .trace {

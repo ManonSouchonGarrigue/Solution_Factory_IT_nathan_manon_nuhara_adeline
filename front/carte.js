@@ -167,6 +167,26 @@ plan.addEventListener("wheel", (e) => {
     e.preventDefault();
     zoomer(e.deltaY > 0 ? 1.2 : 0.8);
 });
+
+// zoom à deux doigts : on compare l'écart entre les doigts avant et après
+let ecart = 0;
+
+function ecartDoigts([a, b]) {
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+}
+
+plan.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 2) return;
+    depart = null;   // on ne déplace pas la carte en même temps
+    ecart = ecartDoigts(e.touches);
+});
+plan.addEventListener("touchmove", (e) => {
+    if (e.touches.length !== 2) return;
+    const nouvelEcart = ecartDoigts(e.touches);
+    zoomer(ecart / nouvelEcart);
+    ecart = nouvelEcart;
+});
+
 document.getElementById("zoom-plus").addEventListener("click", () => zoomer(0.7));
 document.getElementById("zoom-moins").addEventListener("click", () => zoomer(1.4));
 document.getElementById("zoom-tout").addEventListener("click", voirTout);
