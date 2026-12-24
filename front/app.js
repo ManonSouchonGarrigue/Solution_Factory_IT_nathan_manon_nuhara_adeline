@@ -24,6 +24,7 @@ const boutonTheme = document.getElementById("theme");
 
 function choisirTheme(theme) {
     document.documentElement.dataset.theme = theme;
+    document.getElementById("fond").setAttribute("href", theme === "sombre" ? "fond-sombre.svg" : "fond.svg");
     boutonTheme.textContent = theme === "sombre" ? "Thème clair" : "Thème sombre";
     localStorage.setItem("theme", theme);
 }

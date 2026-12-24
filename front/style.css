@@ -273,11 +273,6 @@ footer {
     vector-effect: non-scaling-stroke;
 }
 
-/* en sombre le fond est presque transparent, on voit la couleur sombre derrière */
-:root[data-theme="sombre"] #fond {
-    opacity: 0.2;
-}
-
 .trace {
     stroke-width: 4;
     stroke-linecap: round;
